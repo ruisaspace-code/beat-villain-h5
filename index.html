@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b14">
+<meta name="description" content="打小人解压馆：源自香港惊蛰祭白虎民俗（非遗清单 3.16）的纯娱乐情绪释放 H5。不搞迷信，只泄压。">
+<title>打小人 · 解压馆 | 纯娱乐情绪释放 H5</title>
+<style>
+:root{
+  --bg:#0b0b14;
+  --bg2:#141426;
+  --card:rgba(255,255,255,.06);
+  --card-b:rgba(255,255,255,.12);
+  --neon-pink:#ff2d78;
+  --neon-cyan:#22e0ff;
+  --neon-gold:#ffd166;
+  --ink:#f2eef7;
+  --ink-dim:#9a94ad;
+  --danger:#ff5c5c;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:
+    radial-gradient(600px 400px at 15% 8%, rgba(255,45,120,.14), transparent 60%),
+    radial-gradient(500px 380px at 88% 20%, rgba(34,224,255,.10), transparent 60%),
+    radial-gradient(560px 420px at 50% 100%, rgba(255,209,102,.08), transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  line-height:1.6;
+}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative;padding-bottom:env(safe-area-inset-bottom)}
+.screen{display:none;flex-direction:column;flex:1;padding:20px 18px 26px}
+.screen.active{display:flex}
+
+/* ---------- 通用 ---------- */
+.neon{color:var(--neon-pink);text-shadow:0 0 6px rgba(255,45,120,.9),0 0 18px rgba(255,45,120,.55),0 0 42px rgba(255,45,120,.35)}
+.neon-cyan{color:var(--neon-cyan);text-shadow:0 0 6px rgba(34,224,255,.9),0 0 20px rgba(34,224,255,.45)}
+.neon-gold{color:var(--neon-gold);text-shadow:0 0 6px rgba(255,209,102,.9),0 0 20px rgba(255,209,102,.4)}
+.btn{
+  display:block;width:100%;padding:14px 18px;border-radius:14px;border:1.5px solid var(--card-b);
+  background:var(--card);color:var(--ink);font-size:16px;font-weight:600;letter-spacing:2px;
+  cursor:pointer;text-align:center;transition:transform .12s ease,box-shadow .2s ease,background .2s;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{
+  border-color:rgba(255,45,120,.6);color:#fff;
+  background:linear-gradient(135deg,rgba(255,45,120,.28),rgba(255,45,120,.14));
+  box-shadow:0 0 14px rgba(255,45,120,.35),inset 0 0 18px rgba(255,45,120,.12);
+}
+.btn-ghost{font-weight:400;color:var(--ink-dim)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--card-b);border-radius:16px;padding:16px}
+.tagchip{display:inline-block;font-size:12px;color:var(--ink-dim);border:1px solid var(--card-b);border-radius:999px;padding:2px 10px;margin:2px}
+.hr{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);margin:14px 0}
+.foot-note{font-size:11px;color:var(--ink-dim);text-align:center;line-height:1.7;margin-top:18px}
+
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;min-height:36px}
+.back{width:36px;height:36px;border-radius:10px;border:1px solid var(--card-b);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.topbar h2{font-size:17px;letter-spacing:3px}
+
+h1,h2,h3{font-weight:700}
+p{margin-bottom:8px}
+.dim{color:var(--ink-dim)}
+.small{font-size:13px}
+
+/* ---------- 门控 ---------- */
+#screen-gate{justify-content:center;align-items:center;text-align:center}
+.gate-box{width:100%;max-width:320px}
+.gate-sign{font-size:44px;letter-spacing:8px;margin-bottom:6px}
+.gate-sub{color:var(--ink-dim);font-size:13px;margin-bottom:26px}
+.gate-box input{
+  width:100%;padding:14px;border-radius:14px;text-align:center;font-size:22px;letter-spacing:8px;
+  background:rgba(255,255,255,.06);border:1.5px solid var(--card-b);color:var(--ink);outline:none;margin-bottom:12px;
+}
+.gate-box input:focus{border-color:rgba(255,45,120,.6)}
+.gate-err{color:var(--danger);font-size:12px;height:18px;margin-bottom:6px}
+.gate-hint{font-size:12px;color:var(--ink-dim)}
+
+/* ---------- 首页 ---------- */
+.home-hero{text-align:center;margin:34px 0 8px}
+.home-sign{font-size:56px;letter-spacing:14px;margin-bottom:10px}
+.home-sub{font-size:14px;color:var(--ink-dim);letter-spacing:4px;margin-bottom:4px}
+.home-slogan{font-size:15px;color:var(--neon-gold);letter-spacing:3px;margin-bottom:30px;text-shadow:0 0 10px rgba(255,209,102,.4)}
+.home-menu{display:flex;flex-direction:column;gap:12px}
+.menu-item{
+  display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;cursor:pointer;
+  background:var(--card);border:1px solid var(--card-b);transition:transform .12s ease;
+}
+.menu-item:active{transform:scale(.98)}
+.menu-ico{font-size:26px;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mi-pink{background:rgba(255,45,120,.15);box-shadow:0 0 12px rgba(255,45,120,.25)}
+.mi-cyan{background:rgba(34,224,255,.12);box-shadow:0 0 12px rgba(34,224,255,.2)}
+.mi-gold{background:rgba(255,209,102,.12);box-shadow:0 0 12px rgba(255,209,102,.2)}
+.mi-gray{background:rgba(255,255,255,.08)}
+.menu-item h3{font-size:16px;letter-spacing:2px}
+.menu-item p{font-size:12px;color:var(--ink-dim);margin:0}
+
+/* ---------- 游戏 ---------- */
+.pressure-wrap{margin-bottom:14px}
+.pressure-label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-dim);margin-bottom:6px}
+.pressure-bar{height:14px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid var(--card-b)}
+.pressure-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--neon-pink),var(--neon-gold));box-shadow:0 0 10px rgba(255,45,120,.5);transition:width .25s ease}
+#time-num.urgent{color:var(--danger);font-weight:800;animation:blink 1s steps(2) infinite}
+.pressure-fill.urgent{background:linear-gradient(90deg,var(--danger),var(--neon-gold));box-shadow:0 0 10px rgba(255,92,92,.6)}
+@keyframes blink{50%{opacity:.4}}
+.target-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.t-chip{
+  padding:14px 8px;border-radius:14px;text-align:center;cursor:pointer;
+  background:var(--card);border:1.5px solid var(--card-b);font-size:15px;letter-spacing:1px;transition:all .15s ease;
+}
+.t-chip small{display:block;font-size:11px;color:var(--ink-dim);margin-top:2px}
+.t-chip.on{border-color:var(--neon-pink);color:#fff;background:rgba(255,45,120,.16);box-shadow:0 0 12px rgba(255,45,120,.35)}
+.t-chip.locked{opacity:.7;border-style:dashed}
+.t-chip .price{color:var(--neon-gold);font-size:11px}
+#stage{
+  position:relative;height:400px;border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:
+    radial-gradient(300px 220px at 50% 30%, rgba(255,45,120,.10), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 34px, rgba(255,255,255,.03) 34px 35px),
+    var(--bg2);
+  border:1px solid var(--card-b);cursor:pointer;
+}
+#effigy-wrap{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:190px;pointer-events:none}
+#effigy-wrap svg{width:100%;display:block}
+#effigy-wrap.shake{animation:shake .18s ease}
+@keyframes shake{
+  0%{transform:translate(-50%,-50%) rotate(0)}
+  25%{transform:translate(calc(-50% - 9px),-50%) rotate(-6deg)}
+  55%{transform:translate(calc(-50% + 8px),-52%) rotate(5deg)}
+  100%{transform:translate(-50%,-50%) rotate(0)}
+}
+#slipper{position:absolute;width:84px;left:0;top:0;pointer-events:none;opacity:0;z-index:5;will-change:transform}
+#slipper svg{width:100%;display:block}
+.dmg{
+  position:absolute;font-weight:800;font-size:20px;color:var(--neon-gold);pointer-events:none;z-index:6;
+  text-shadow:0 0 8px rgba(255,209,102,.8);animation:dmgrise .7s ease forwards;white-space:nowrap;
+}
+.dmg.blue{color:var(--neon-cyan);text-shadow:0 0 8px rgba(34,224,255,.8)}
+@keyframes dmgrise{0%{transform:translateY(0) scale(.7);opacity:0}20%{opacity:1;transform:translateY(-14px) scale(1.15)}100%{transform:translateY(-56px) scale(1);opacity:0}}
+.scrap{position:absolute;width:7px;height:10px;pointer-events:none;z-index:4;animation:fall .9s ease-in forwards}
+@keyframes fall{
+  0%{transform:translate(0,0) rotate(0);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}
+}
+#combo{position:absolute;top:12px;right:14px;font-size:15px;font-weight:800;color:var(--neon-cyan);text-shadow:0 0 8px rgba(34,224,255,.7);opacity:0;transition:opacity .2s;z-index:7}
+#stage-hint{position:absolute;bottom:12px;width:100%;text-align:center;font-size:12px;color:var(--ink-dim);z-index:3;pointer-events:none}
+/* 时间到图章：盖住场地，强制停手 */
+#timeup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:8;background:rgba(5,5,12,.55)}
+#timeup.on{display:flex}
+#timeup .stamp{
+  font-size:54px;font-weight:800;letter-spacing:10px;color:var(--neon-gold);
+  text-shadow:0 0 12px rgba(255,209,102,.9),0 0 44px rgba(255,209,102,.5);
+  border:4px solid var(--neon-gold);border-radius:18px;padding:18px 28px 18px 38px;
+  transform:rotate(-8deg);background:rgba(11,11,20,.7);
+  animation:stampin .5s cubic-bezier(.2,2,.4,1) both;
+}
+@keyframes stampin{0%{transform:rotate(-8deg) scale(3);opacity:0}60%{transform:rotate(-8deg) scale(.92);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
+.modal-btns-lock .btn{pointer-events:none;opacity:.6}
+
+/* ---------- 结果弹层 ---------- */
+.modal-mask{position:fixed;inset:0;background:rgba(5,5,12,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-mask.on{display:flex}
+.modal{width:100%;max-width:360px;background:var(--bg2);border:1px solid var(--card-b);border-radius:20px;padding:22px;text-align:center;max-height:88dvh;overflow:auto}
+.modal h3{font-size:24px;letter-spacing:4px;margin-bottom:4px}
+.result-stats{display:flex;gap:10px;margin:14px 0}
+.rstat{flex:1;background:var(--card);border:1px solid var(--card-b);border-radius:12px;padding:10px}
+.rstat b{display:block;font-size:22px;color:var(--neon-gold)}
+.rstat span{font-size:11px;color:var(--ink-dim)}
+#poster-img{width:100%;border-radius:12px;border:1px solid var(--card-b);margin:10px 0;display:none}
+.poster-tip{font-size:11px;color:var(--ink-dim);margin-bottom:12px}
+.modal .btn{margin-top:10px}
+
+/* ---------- 内容页 ---------- */
+.content h3{font-size:16px;color:var(--neon-cyan);margin:16px 0 8px;letter-spacing:2px}
+.content h3:first-child{margin-top:0}
+.content p{font-size:14px;color:#d8d3e3}
+.ok-no li{font-size:13px;margin-bottom:6px}
+.ok-no .ok{color:#7ee787}
+.ok-no .no{color:var(--danger)}
+.src-list{font-size:11px;color:var(--ink-dim);line-height:1.8}
+
+/* ---------- 变现 ---------- */
+.ad-slot{
+  border:1.5px dashed rgba(255,209,102,.5);border-radius:14px;padding:18px;text-align:center;
+  background:rgba(255,209,102,.05);font-size:13px;color:var(--ink-dim);margin-bottom:8px;
+}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop-card{background:var(--card);border:1px solid var(--card-b);border-radius:14px;padding:14px 10px;text-align:center}
+.shop-card .ico{font-size:30px;margin-bottom:6px}
+.shop-card b{font-size:13px;display:block}
+.shop-card span{font-size:11px;color:var(--neon-gold)}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 门控 ================= -->
+  <section id="screen-gate" class="screen active">
+    <div class="gate-box">
+      <div class="gate-sign neon">打小人</div>
+      <div class="gate-sign neon-cyan" style="font-size:26px;letter-spacing:10px">解 压 馆</div>
+      <div class="gate-sub">情绪出口 · 只泄压 · 不搞迷信</div>
+      <div class="gate-err" id="gate-err"></div>
+      <input id="gate-input" type="text" inputmode="numeric" maxlength="8" placeholder="口 令" autocomplete="off">
+      <button class="btn btn-primary" id="gate-btn">进 馆</button>
+      <div class="gate-hint" style="margin-top:14px">体验口令：0305（惊蛰）<br>正式上线时可在代码中关闭门控或改为邀请制</div>
+    </div>
+  </section>
+
+  <!-- ================= 首页 ================= -->
+  <section id="screen-home" class="screen">
+    <div class="home-hero">
+      <div class="home-sign neon">打小人</div>
+      <div class="home-sub">香港惊蛰民俗 · 年轻化改编</div>
+      <div class="home-slogan">不问神明 · 只问自己为什么这么累</div>
+    </div>
+    <div class="home-menu">
+      <div class="menu-item" data-go="game">
+        <div class="menu-ico mi-pink">🩴</div>
+        <div><h3>开始解压</h3><p>挑一个"讨厌精"，用拖鞋送它退场</p></div>
+      </div>
+      <div class="menu-item" data-go="culture">
+        <div class="menu-ico mi-cyan">🏮</div>
+        <div><h3>文化小课堂</h3><p>惊蛰祭白虎：这项民俗到底是什么</p></div>
+      </div>
+      <div class="menu-item" data-go="shop">
+        <div class="menu-ico mi-gold">🎁</div>
+        <div><h3>周边 &amp; 商务合作</h3><p>把"压力清空"带回家</p></div>
+      </div>
+      <div class="menu-item" data-go="about">
+        <div class="menu-ico mi-gray">📖</div>
+        <div><h3>定位与声明</h3><p>我们是文化体验，不是法事服务</p></div>
+      </div>
+    </div>
+    <div class="foot-note">
+      本应用为纯娱乐解压产品，不构成任何祈福、消灾、转运类服务<br>
+      民俗背景：香港非物质文化遗产清单项目 3.16「惊蛰祭白虎」
+    </div>
+  </section>
+
+  <!-- ================= 游戏 ================= -->
+  <section id="screen-game" class="screen">
+    <div class="topbar">
+      <button class="back" data-go="home">←</button>
+      <h2>解压现场</h2>
+    </div>
+
+    <div class="pressure-wrap">
+      <div class="pressure-label"><span>剩余时间</span><span id="time-num">20.0s</span></div>
+      <div class="pressure-bar"><div class="pressure-fill" id="time-fill" style="width:100%"></div></div>
+    </div>
+
+    <div class="target-pick" id="target-pick"></div>
+
+    <div class="pressure-label" style="margin-bottom:6px"><span>本局时长</span></div>
+    <div class="target-pick" id="duration-pick" style="margin-bottom:14px"></div>
+    <button class="btn btn-primary" id="start-btn" style="margin-bottom:14px" disabled>选好目标，开打</button>
+
+    <div id="stage">
+      <div id="effigy-wrap">
+        <svg viewBox="0 0 200 270" aria-hidden="true">
+          <!-- 纸公仔身体 -->
+          <path id="paper-body" d="M62 92 L138 92 L135 205 L148 205 L133 220 L146 234 L132 248 L145 258 L128 262 L70 262 L54 250 L66 236 L52 224 L65 212 L58 200 L64 92 Z"
+                fill="#f3ecdd" stroke="#c9bd9f" stroke-width="2"/>
+          <!-- 头 -->
+          <circle cx="100" cy="56" r="40" fill="#f3ecdd" stroke="#c9bd9f" stroke-width="2"/>
+          <!-- 愤怒表情 -->
+          <path d="M82 44 L96 52" stroke="#3a3a3a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M118 44 L104 52" stroke="#3a3a3a" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="88" cy="60" r="3.5" fill="#3a3a3a"/>
+          <circle cx="112" cy="60" r="3.5" fill="#3a3a3a"/>
+          <path d="M86 78 Q100 68 114 78" stroke="#b3452f" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <!-- 身上红字 -->
+          <text x="100" y="130" text-anchor="middle" font-size="26" fill="#c22f2f" font-weight="bold" style="writing-mode:tb;letter-spacing:6px" font-family="'PingFang SC','Microsoft YaHei',sans-serif">小人</text>
+          <!-- 破损贴片（随打击显现） -->
+          <g id="tears" opacity="0">
+            <polygon points="70,110 88,118 76,128" fill="#0b0b14"/>
+            <polygon points="120,160 132,150 128,170" fill="#0b0b14"/>
+            <polygon points="85,190 100,198 88,208" fill="#0b0b14"/>
+          </g>
+        </svg>
+      </div>
+      <div id="slipper">
+        <svg viewBox="0 0 100 150" aria-hidden="true">
+          <ellipse cx="50" cy="75" rx="34" ry="62" fill="#2e6fdb" stroke="#1d4fa0" stroke-width="3"/>
+          <ellipse cx="50" cy="75" rx="20" ry="44" fill="#3f86f0"/>
+          <rect x="34" y="30" width="32" height="10" rx="5" fill="#d8e6ff"/>
+          <rect x="34" y="48" width="32" height="10" rx="5" fill="#d8e6ff"/>
+        </svg>
+      </div>
+      <div id="combo"></div>
+      <div id="stage-hint">选好目标，开打后限时狂拍 · 手速越快，拍得越多</div>
+      <div id="timeup"><div class="stamp">时间到！</div></div>
+    </div>
+  </section>
+
+  <!-- ================= 结果弹层 ================= -->
+  <div class="modal-mask" id="result-mask">
+    <div class="modal">
+      <h3 class="neon-gold">时间到！</h3>
+      <p class="neon-cyan" id="r-rating" style="font-size:17px;font-weight:700;letter-spacing:3px;margin-bottom:2px">—</p>
+      <p class="small dim">本局限时冲刺结束 · 手感不错</p>
+      <div class="result-stats">
+        <div class="rstat"><b id="r-hits">0</b><span>巴掌数 / 本局</span></div>
+        <div class="rstat"><b id="r-combo">0</b><span>最高连击</span></div>
+        <div class="rstat"><b id="r-target">—</b><span>本次目标</span></div>
+      </div>
+      <img id="poster-img" alt="解压战报海报">
+      <div class="poster-tip" id="poster-tip">手机可长按海报图片保存分享</div>
+      <button class="btn" id="again-btn">换个目标，再来一次</button>
+      <button class="btn btn-ghost" data-go="home">回首页</button>
+    </div>
+  </div>
+
+  <!-- ================= 文化页 ================= -->
+  <section id="screen-culture" class="screen content">
+    <div class="topbar">
+      <button class="back" data-go="home">←</button>
+      <h2>文化小课堂</h2>
+    </div>
+    <div class="card">
+      <h3>「惊蛰祭白虎」是什么</h3>
+      <p>惊蛰是二十四节气之一，此时春雷乍动、万物复苏。民间传统中，惊蛰前后有「祭白虎」的习俗：以纸绘白虎，口涂猪油，寓意"封口"，希望年内少受是非口舌之扰（民俗说法，仅作文化介绍）。</p>
+      <h3>打小人在其中扮演什么角色</h3>
+      <p>在同一时节，民间还有「打小人」的做法：用纸剪出小人形，以拖鞋拍打，宣泄对"是非精"的不满。香港湾仔鹅颈桥一带是这一习俗最著名的传承地，每逢惊蛰尤其热闹。</p>
+      <h3>它的官方身份</h3>
+      <p>「惊蛰祭白虎」已被列入<b>香港非物质文化遗产清单（项目编号 3.16）</b>。根据香港特区立法会 2025 年 5 月 28 日的书面答复，鹅颈桥一带的日常打小人活动被定性为服务提供者的商业活动——它本身就是活着的民俗经济。</p>
+      <h3>本产品是它的一次年轻化改编</h3>
+      <p>我们把"用拖鞋拍纸公仔"这个动作抽出来，做成纯粹的解压小游戏：保留宣泄情绪的部分，去掉了所有仪式与玄学成分。压力该还给压力，快乐该还给快乐。</p>
+      <h3>我们刻意不做的事</h3>
+      <ul class="ok-no" style="list-style:none">
+        <li class="no">✗ 不提供填写真实姓名、上传真人照片的功能</li>
+        <li class="no">✗ 不宣传打完能"转运 / 消灾 / 招财 / 保平安"</li>
+        <li class="no">✗ 不提供任何形式的"代打仪式"付费服务</li>
+        <li class="ok">✓ 只做情绪释放与文化科普</li>
+        <li class="ok">✓ 明确标注民俗出处（非遗清单 3.16）</li>
+      </ul>
+      <div class="hr"></div>
+      <div class="src-list">
+        资料来源：<br>
+        · 香港非物质文化遗产资料库「惊蛰祭白虎」条目（hkichdb.gov.hk）<br>
+        · 香港特区政府 2025-05-28 立法会六题书面答复（info.gov.hk）<br>
+        · 大公文汇关于鹅颈桥打小人商业登记的报道（2023-03）
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 变现页 ================= -->
+  <section id="screen-shop" class="screen content">
+    <div class="topbar">
+      <button class="back" data-go="home">←</button>
+      <h2>周边 &amp; 商务合作</h2>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>广告位</h3>
+      <div class="ad-slot">
+        「广告示例位」<br>
+        已预留展示接口，上线后可对接 H5 广告联盟<br>
+        （如腾讯优量汇 / AdMob），按曝光与点击结算
+      </div>
+      <p class="small dim">广告内容仅限常规消费品与服务类目，拒绝封建迷信类广告主。</p>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>文创周边 · 即将上线</h3>
+      <div class="shop-grid" style="margin-top:10px">
+        <div class="shop-card"><div class="ico">🩴</div><b>拖鞋钥匙扣</b><span>即将上线</span></div>
+        <div class="shop-card"><div class="ico">🐯</div><b>白虎捏捏乐</b><span>口涂猪油 · 可爱版 · 即将上线</span></div>
+        <div class="shop-card"><div class="ico">👜</div><b>「压力清空」帆布袋</b><span>即将上线</span></div>
+        <div class="shop-card"><div class="ico">🎲</div><b>讨厌精盲盒</b><span>筹备中</span></div>
+      </div>
+      <p class="small dim" style="margin-top:10px">白虎捏捏乐取材自「惊蛰祭白虎」中"口涂猪油"的意象，做成软萌捏捏乐——捏的是它，松开的是你。实物商品交易完全合法，是本 IP 最稳妥的现金流来源。</p>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h3>游戏内加时包 · 规划中</h3>
+      <p class="small">基础 20 秒永久免费；「60 秒加时包」约 ¥1，过渡期先以"看一段激励广告免费解锁"过渡——零支付门槛即可跑通。它卖的是"玩得更久"，不是"打得更灵"——不涉及任何仪式或功效服务。正式收费需企业主体 + 正规支付接口（微信支付 / 支付宝）。</p>
+    </div>
+    <div class="card">
+      <h3>品牌商务合作</h3>
+      <div class="tagchip">惊蛰节日营销</div><div class="tagchip">品牌解压快闪</div><div class="tagchip">联名定制 H5</div><div class="tagchip">打工人情绪场景</div>
+      <p class="small" style="margin-top:10px">「打小人」自带话题度与节气节点（每年惊蛰为天然营销日），适合做品牌定制的解压互动活动——把你的产品变成"讨厌精"，让用户亲手"打"出传播。</p>
+      <div class="hr"></div>
+      <p class="small dim">商务联系：biz@yourdomain.com（上线前替换为真实邮箱）</p>
+    </div>
+  </section>
+
+  <!-- ================= 声明页 ================= -->
+  <section id="screen-about" class="screen content">
+    <div class="topbar">
+      <button class="back" data-go="home">←</button>
+      <h2>定位与声明</h2>
+    </div>
+    <div class="card">
+      <h3>产品定位</h3>
+      <p>「打小人解压馆」是一款<b>纯娱乐解压 H5</b>，灵感源自香港民间「惊蛰祭白虎」习俗（香港非物质文化遗产清单项目 3.16）。本产品为文化创意改编，与任何非遗传承人、团体或官方机构<b>无隶属或授权关系</b>。</p>
+      <h3>合规承诺</h3>
+      <ul class="ok-no" style="list-style:none">
+        <li class="ok">✓ 不提供、不宣传任何祈福、消灾、转运、招财类服务</li>
+        <li class="ok">✓ 不支持填写真实姓名或上传真人照片</li>
+        <li class="ok">✓ 不以"非遗认证""政府授权"等名义进行宣传</li>
+        <li class="ok">✓ 不收取任何形式的仪式类费用</li>
+        <li class="ok">✓ 游戏内目标均为虚构泛化标签，针对的是"糟糕处境"而非任何真实个人</li>
+      </ul>
+      <h3>用户须知</h3>
+      <p class="small dim">本产品仅用于情绪宣泄与娱乐放松，不能替代心理咨询或医疗服务。若您长期处于高压、焦虑状态，建议寻求专业帮助。</p>
+      <div class="hr"></div>
+      <p class="small dim">© 2026 打小人解压馆 · 内容与美术均为原创，未经许可请勿商用转载</p>
+    </div>
+  </section>
+</div>
+
+<script>
+"use strict";
+
+/* ==================== 配置 ==================== */
+var GATE_ENABLED = true;      // 上线时可改为 false 直接跳过门控
+var GATE_CODE = "0305";
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ==================== 工具 ==================== */
+function $(s){ return document.querySelector(s); }
+function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+var SCREENS = ["gate","home","game","culture","shop","about"];
+function go(name){
+  // 离开游戏屏时终止当局计时，避免结算弹窗突袭
+  if(name !== "game" && typeof game !== "undefined" && game && game.playing){
+    game.playing = false;
+  }
+  // 每次进入游戏屏都回到"未开局"状态：选目标不计时，点「开打」才开始
+  if(name === "game" && typeof comboEl !== "undefined" && comboEl && !game.playing){
+    resetRound();
+  }
+  $all(".screen").forEach(function(el){ el.classList.remove("active"); });
+  var el = $("#screen-" + name);
+  if(el) el.classList.add("active");
+  window.scrollTo(0,0);
+}
+$all("[data-go]").forEach(function(el){
+  el.addEventListener("click", function(){
+    // 战报弹窗亮起的冷却期内，拦截"回首页"误触
+    if(el.closest("#result-mask") && Date.now() < modalGuardUntil) return;
+    var t = el.getAttribute("data-go");
+    if(t === "home"){ closeResult(); }
+    go(t);
+  });
+});
+
+/* ==================== 门控 ==================== */
+(function initGate(){
+  if(!GATE_ENABLED){ go("home"); return; }
+  if(sessionStorage.getItem("bv_gate") === "1"){ go("home"); return; }
+  $("#gate-btn").addEventListener("click", tryGate);
+  $("#gate-input").addEventListener("keydown", function(e){ if(e.key === "Enter") tryGate(); });
+  function tryGate(){
+    if(($("#gate-input").value || "").trim() === GATE_CODE){
+      sessionStorage.setItem("bv_gate","1");
+      go("home");
+    } else {
+      $("#gate-err").textContent = "口令不对，再想想（提示就在下面）";
+    }
+  }
+})();
+
+/* ==================== 音效（WebAudio 合成，无外部音频文件） ==================== */
+var AC = null;
+function audioCtx(){
+  if(!AC){
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return null;
+    AC = new Ctx();
+  }
+  if(AC.state === "suspended") AC.resume();
+  return AC;
+}
+/* 移动端音频解锁：iOS 锁屏/切后台回前台后会把播放通道重新挂起，
+   所以不能只解锁一次——每次触摸都检查状态，通道没在跑就恢复 + 播放短静音缓冲激活 */
+function tryUnlock(){
+  var c = audioCtx();
+  if(!c) return;
+  if(c.state !== "running"){ try{ c.resume(); }catch(e){} }
+  try{
+    var b = c.createBuffer(1, 2205, 22050); /* 0.1 秒静音 */
+    var s = c.createBufferSource();
+    var g = c.createGain(); g.gain.value = 0.001;
+    s.buffer = b; s.connect(g); g.connect(c.destination); s.start(0);
+  }catch(err){}
+}
+document.addEventListener("touchstart", tryUnlock, {passive:true});
+document.addEventListener("pointerdown", tryUnlock, {passive:true});
+document.addEventListener("touchend", tryUnlock, {passive:true});
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden) tryUnlock();
+});
+function buzz(ms){ if(navigator.vibrate) { try{ navigator.vibrate(ms); }catch(err){} } }
+function slapSound(){
+  var ctx = audioCtx(); if(!ctx) return;
+  var t = ctx.currentTime;
+  var len = Math.floor(ctx.sampleRate * 0.12);
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i = 0; i < len; i++){
+    d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+  }
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 800;
+  var g1 = ctx.createGain();
+  g1.gain.setValueAtTime(0.7, t);
+  g1.gain.exponentialRampToValueAtTime(0.01, t + 0.12);
+  src.connect(hp); hp.connect(g1); g1.connect(ctx.destination); src.start(t);
+  var o = ctx.createOscillator(); o.type = "sine";
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(55, t + 0.1);
+  var g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0.8, t);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+  o.connect(g2); g2.connect(ctx.destination); o.start(t); o.stop(t + 0.16);
+}
+function gongSound(){
+  var ctx = audioCtx(); if(!ctx) return;
+  var t = ctx.currentTime;
+  // 锣声主音：低频下坠，长衰减
+  var o = ctx.createOscillator(); o.type = "sine";
+  o.frequency.setValueAtTime(160, t);
+  o.frequency.exponentialRampToValueAtTime(52, t + 1.0);
+  var g = ctx.createGain();
+  g.gain.setValueAtTime(0.6, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 1.3);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 1.35);
+  // 泛音点缀
+  var o2 = ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = 422;
+  var g2 = ctx.createGain();
+  g2.gain.setValueAtTime(0.15, t);
+  g2.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+  o2.connect(g2); g2.connect(ctx.destination); o2.start(t); o2.stop(t + 0.75);
+}
+function winSound(){
+  var ctx = audioCtx(); if(!ctx) return;
+  var t = ctx.currentTime;
+  [523.25, 659.25, 783.99].forEach(function(f, i){
+    var o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = f;
+    var g = ctx.createGain();
+    var st = t + i * 0.12;
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.exponentialRampToValueAtTime(0.25, st + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, st + 0.35);
+    o.connect(g); g.connect(ctx.destination); o.start(st); o.stop(st + 0.4);
+  });
+}
+
+/* ==================== 游戏逻辑 ==================== */
+var TARGETS = [
+  { name:"是非精", desc:"背后议论型" },
+  { name:"拖堂拖班怪", desc:"会议超时型" },
+  { name:"Deadline 急急脚", desc:"明知故拖型" },
+  { name:"催债小鬼", desc:"还款日准时型" },
+  { name:"内卷怪", desc:"卷完大家型" },
+  { name:"白嫖精", desc:"只取不予型" },
+  { name:"膈应小鬼", desc:"无名恶心型" },
+  { name:"绿茶精", desc:"感情插足型" },
+  { name:"既要又要怪", desc:"我全都要型" },
+  { name:"坏心情", desc:"无名火起型" }
+];
+var TAUNTS = [
+  "啪！这一下值了","压力 -6，气顺了","打的就是这个班味","好！有进步","再补一下，舒坦",
+  "啪！嘴替上线","这巴掌替你出气","连击！手速惊人","啪啪啪，解压圣手","痛快！接着来"
+];
+var DURATIONS = [
+  { sec:20, label:"20 秒", note:"免费 · 默认" },
+  { sec:60, label:"60 秒", note:"加时包 ¥1 / 看广告", locked:true }
+];
+var game = { target:null, duration:20, playing:false, hits:0, combo:0, maxCombo:0, lastHit:0, endAt:0 };
+var stage = $("#stage"), effigyWrap = $("#effigy-wrap"), slipper = $("#slipper"), comboEl = $("#combo");
+
+(function initTargets(){
+  var box = $("#target-pick");
+  TARGETS.forEach(function(t){
+    var d = document.createElement("div");
+    d.className = "t-chip";
+    d.innerHTML = t.name + "<small>" + t.desc + "</small>";
+    d.addEventListener("click", function(){
+      $all("#target-pick .t-chip").forEach(function(c){ c.classList.remove("on"); });
+      d.classList.add("on");
+      game.target = t.name;
+      $("#start-btn").disabled = false;
+    });
+    box.appendChild(d);
+  });
+})();
+
+(function initDurations(){
+  var box = $("#duration-pick");
+  DURATIONS.forEach(function(t){
+    var d = document.createElement("div");
+    d.className = "t-chip" + (t.locked ? " locked" : (t.sec === game.duration ? " on" : ""));
+    d.innerHTML = t.label + "<small>" + (t.locked ? "<span class='price'>" + t.note + "</span>" : t.note) + "</small>";
+    d.addEventListener("click", function(){
+      if(t.locked){
+        $("#stage-hint").textContent = "「60 秒加时包」约 ¥1，过渡期看一段广告免费解锁——详见「周边 & 商务合作」页";
+        return;
+      }
+      $all("#duration-pick .t-chip").forEach(function(c){ c.classList.remove("on"); });
+      d.classList.add("on");
+      game.duration = t.sec;
+      $("#time-num").textContent = t.sec.toFixed(1) + "s"; // e.g. 20.0s
+      $("#time-fill").style.width = "100%";
+    });
+    box.appendChild(d);
+  });
+})();
+
+$("#start-btn").addEventListener("click", startGame);
+$("#again-btn").addEventListener("click", guarded(function(){
+  closeResult();
+  resetRound(); // 只重置回选目标状态，计时等按「开打」才启动
+}));
+
+/* 回到"未开局"状态：清空目标选择，倒计时停走归位 */
+function resetRound(){
+  game.playing = false; game.target = null;
+  game.hits = 0; game.combo = 0; game.maxCombo = 0;
+  $all("#target-pick .t-chip").forEach(function(c){ c.classList.remove("on"); });
+  $("#start-btn").disabled = true;
+  $("#time-num").textContent = game.duration.toFixed(1) + "s";
+  $("#time-num").classList.remove("urgent");
+  $("#time-fill").style.width = "100%";
+  $("#time-fill").classList.remove("urgent");
+  $("#tears").setAttribute("opacity", "0");
+  comboEl.style.opacity = "0";
+  $("#stage-hint").textContent = "选好目标，开打后限时狂拍 · 手速越快，拍得越多";
+}
+
+function startGame(){
+  if(!game.target) return;
+  game.playing = true; game.hits = 0; game.combo = 0; game.maxCombo = 0;
+  game.lastHit = 0;
+  game.endAt = Date.now() + game.duration * 1000;
+  updateTimer();
+  $("#tears").setAttribute("opacity", "0");
+  $("#stage-hint").textContent = "对「" + game.target + "」狂戳！" + game.duration + " 秒内手速越快，拍得越多";
+  comboEl.style.opacity = "0";
+  tryUnlock(); // 预解锁音频
+  requestAnimationFrame(tickTimer);
+}
+
+function updateTimer(){
+  var left = Math.max(0, (game.endAt - Date.now()) / 1000);
+  $("#time-num").textContent = left.toFixed(1) + "s";
+  $("#time-fill").style.width = (left / game.duration * 100) + "%";
+  var urgent = game.playing && left <= 5;
+  $("#time-num").classList.toggle("urgent", urgent);
+  $("#time-fill").classList.toggle("urgent", urgent);
+}
+
+function tickTimer(){
+  if(!game.playing) return;
+  updateTimer();
+  if(Date.now() >= game.endAt){
+    game.playing = false;
+    updateTimer();
+    timeUp();
+    return;
+  }
+  requestAnimationFrame(tickTimer);
+}
+
+/* 时间到：先盖图章强制停手，再亮战报，防连打误触按钮 */
+var modalGuardUntil = 0;
+function timeUp(){
+  gongSound();
+  if(navigator.vibrate) navigator.vibrate([80,50,80]);
+  $("#timeup").classList.add("on");
+  setTimeout(function(){
+    $("#timeup").classList.remove("on");
+    showReport();
+  }, REDUCED ? 300 : 1400);
+}
+
+function ratingOf(h){
+  // 按 20 秒基线归一化，长局不吃亏
+  var norm = Math.round(h * 20 / game.duration);
+  return norm >= 45 ? "无影手" : (norm >= 25 ? "快手侠" : (norm >= 10 ? "小试牛刀" : "热身中"));
+}
+
+stage.addEventListener("pointerdown", function(e){
+  if(!game.playing) return;
+  e.preventDefault();
+  var rect = stage.getBoundingClientRect();
+  var x = e.clientX - rect.left, y = e.clientY - rect.top;
+  slapSound();
+  buzz(18);
+  animateSlipper(x, y);
+  registerHit(x, y);
+});
+
+function animateSlipper(x, y){
+  if(REDUCED){ return; }
+  slipper.style.transition = "none";
+  slipper.style.transform = "translate(" + (x - 42) + "px," + (y - 170) + "px) rotate(-30deg)";
+  slipper.style.opacity = "1";
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      slipper.style.transition = "transform .09s ease-in, opacity .2s ease .1s";
+      slipper.style.transform = "translate(" + (x - 42) + "px," + (y - 60) + "px) rotate(15deg)";
+      slipper.style.opacity = "0";
+    });
+  });
+}
+
+function registerHit(x, y){
+  var rect = stage.getBoundingClientRect();
+  var now = Date.now();
+  game.combo = (now - game.lastHit < 1500) ? game.combo + 1 : 1;
+  game.lastHit = now;
+  game.hits++;
+  if(game.combo > game.maxCombo) game.maxCombo = game.combo;
+
+  var dmg = 4 + Math.random() * 4 + (game.combo >= 5 ? 2 : 0);
+
+  // 连击提示
+  if(game.combo >= 3){
+    comboEl.textContent = game.combo + " 连击";
+    comboEl.style.opacity = "1";
+    clearTimeout(comboEl._t);
+    comboEl._t = setTimeout(function(){ comboEl.style.opacity = "0"; }, 1200);
+  }
+
+  // 伤害文字（限制数量防卡顿）
+  if(stage.querySelectorAll(".dmg").length < 10){
+    var t = document.createElement("div");
+    t.className = "dmg" + (Math.random() < 0.4 ? " blue" : "");
+    t.textContent = (Math.random() < 0.5 ? "-" + Math.round(dmg) : TAUNTS[Math.floor(Math.random() * TAUNTS.length)]);
+    t.style.left = Math.min(x, rect.width - 90) + "px";
+    t.style.top = Math.max(y - 30, 10) + "px";
+    stage.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 720);
+  }
+
+  // 纸屑粒子（移动端上限收紧）
+  if(!REDUCED && stage.querySelectorAll(".scrap").length < 40){
+    for(var i = 0; i < 4; i++){
+      var s = document.createElement("div");
+      s.className = "scrap";
+      s.style.background = Math.random() < 0.5 ? "#f3ecdd" : "#ff8aa5";
+      s.style.left = x + "px"; s.style.top = y + "px";
+      s.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+      s.style.setProperty("--dy", (40 + Math.random() * 90) + "px");
+      s.style.setProperty("--rot", (Math.random() * 540 - 270) + "deg");
+      stage.appendChild(s);
+      setTimeout(function(sc){ return function(){ sc.remove(); }; }(s), 950);
+    }
+  }
+
+  // 公仔破损随拍击数分档显现
+  if(!REDUCED){
+    effigyWrap.classList.remove("shake");
+    void effigyWrap.offsetWidth;
+    effigyWrap.classList.add("shake");
+  }
+  var h = game.hits;
+  $("#tears").setAttribute("opacity", h >= 60 ? "1" : (h >= 35 ? "0.7" : (h >= 15 ? "0.4" : "0")));
+}
+
+function showReport(){
+  winSound();
+  $("#r-hits").textContent = game.hits;
+  $("#r-combo").textContent = game.maxCombo;
+  $("#r-target").textContent = game.target;
+  $("#r-rating").textContent = "评级 · " + ratingOf(game.hits);
+  makePoster(); // 战报弹出即生成并展示海报，用户直接长按保存、自行分享
+  $("#result-mask").classList.add("on");
+  // 弹窗亮起后 800ms 内按钮冷却，拦掉收尾连点
+  modalGuardUntil = Date.now() + 800;
+}
+
+function guarded(fn){
+  return function(){
+    if(Date.now() < modalGuardUntil) return;
+    fn();
+  };
+}
+
+function closeResult(){ $("#result-mask").classList.remove("on"); $("#poster-img").style.display = "none"; }
+// 战报弹层常驻：点击遮罩不关闭，只允许通过下方按钮手动退出（防止连打中误触错过战报）
+
+/* ==================== 解压战报海报（Canvas 本地生成） ==================== */
+function makePoster(){
+  var W = 750, H = 1200;
+  var c = document.createElement("canvas"); c.width = W; c.height = H;
+  var ctx = c.getContext("2d");
+  var FONT = "'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif";
+
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#141426"); bg.addColorStop(0.5, "#0b0b14"); bg.addColorStop(1, "#1a1024");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  // 霓虹标题
+  ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(255,45,120,.9)"; ctx.shadowBlur = 30;
+  ctx.fillStyle = "#ff2d78";
+  ctx.font = "bold 84px " + FONT;
+  ctx.fillText("打小人 · 解压馆", W / 2, 190);
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = "#9a94ad";
+  ctx.font = "28px " + FONT;
+  ctx.fillText("今日解压战报", W / 2, 250);
+
+  // 目标
+  ctx.shadowColor = "rgba(255,209,102,.8)"; ctx.shadowBlur = 24;
+  ctx.fillStyle = "#ffd166";
+  ctx.font = "bold 60px " + FONT;
+  ctx.fillText("已打跑「" + game.target + "」", W / 2, 400);
+  ctx.shadowBlur = 0;
+
+  // 数据
+  ctx.fillStyle = "#22e0ff"; ctx.shadowColor = "rgba(34,224,255,.7)"; ctx.shadowBlur = 16;
+  ctx.font = "bold 110px " + FONT;
+  ctx.fillText(String(game.hits), W / 2 - 160, 590);
+  ctx.fillText(String(game.maxCombo), W / 2 + 160, 590);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = "#9a94ad"; ctx.font = "30px " + FONT;
+  ctx.fillText("巴掌数", W / 2 - 160, 640);
+  ctx.fillText("最高连击", W / 2 + 160, 640);
+
+  // 口号
+  ctx.fillStyle = "#f2eef7"; ctx.font = "bold 44px " + FONT;
+  ctx.fillText(game.duration + " 秒狂拍 " + game.hits + " 下 · " + ratingOf(game.hits), W / 2, 780);
+
+  // 装饰：纸公仔简笔
+  ctx.strokeStyle = "rgba(243,236,221,.55)"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(W / 2, 930, 46, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W / 2 - 55, 986); ctx.lineTo(W / 2 + 55, 986);
+  ctx.lineTo(W / 2 + 48, 1105); ctx.lineTo(W / 2 - 48, 1105); ctx.closePath(); ctx.stroke();
+
+  // 底部合规行
+  ctx.fillStyle = "#7a7490"; ctx.font = "22px " + FONT;
+  ctx.fillText("纯娱乐解压 · 不构成任何祈福消灾服务", W / 2, 1130);
+  ctx.fillText("民俗背景：香港非遗清单 3.16「惊蛰祭白虎」", W / 2, 1166);
+
+  var url = c.toDataURL("image/png");
+  var img = $("#poster-img");
+  img.src = url; img.style.display = "block";
+  // 仅展示海报，不触发任何自动下载/保存弹框；手机长按图片即可保存并自行分享
+}
+</script>
+</body>
+</html>
