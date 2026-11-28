@@ -577,18 +577,17 @@ var TAUNTS = [
 ];
 var DURATIONS = [
   { sec:20, label:"20 秒", note:"免费 · 默认" },
-  { sec:60, label:"60 秒", note:"敬请期待", locked:true }
+  { sec:60, label:"60 秒", note:"分享给5位好友，解锁", locked:true }
 ];
 var game = { target:null, duration:20, playing:false, hits:0, combo:0, maxCombo:0, lastHit:0, endAt:0 };
 var stage = $("#stage"), effigyWrap = $("#effigy-wrap"), slipper = $("#slipper"), comboEl = $("#combo");
 
-/* —— 60 秒加时包 · 隐藏解锁逻辑（页面上不展示任何价格/广告/转发信息）——
-   解锁条件按阶段演进，代码里只换 unlock 触发点，UI 永远只显示"敬请期待/已解锁"：
-   阶段 0（当前）：邀请制——你的分享链接带 ?ref=1 这类参数，每有一个新设备通过该链接进入
-                   且链接参数带 ?invite=你的口令 即累计 1 人，满 5 人本机自动解锁 60 秒；
+/* —— 60 秒加时 · 解锁逻辑（按阶段演进）——
+   阶段 0（当前）：转发解锁——芯片显示「分享给5位好友，解锁」；
+                   邀请链接带 ?invite=口令 进入即累计 1 人，满 5 人本机自动解锁；
                    手动测试可访问 ?unlock=60 直接解锁。
-   阶段 1（接广告）：激励广告播放完成回调里调用 BV.unlock('ad')。
-   阶段 2（接支付）：支付成功回调里调用 BV.unlock('pay')。 */
+   阶段 1（下阶段）：看广告解锁——激励广告播放完成回调里调用 BV.unlock('ad')，届时芯片文案改「看一段广告，解锁」。
+   阶段 2（再下阶段）：付款解锁——支付成功回调里调用 BV.unlock('pay')，届时芯片文案改「¥1，解锁」。 */
 var BV = (function(){
   var KEY_UNLOCK = "bv_ext60_unlocked", KEY_REF = "bv_ref_count", NEED = 5;
   function readLS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
@@ -641,7 +640,12 @@ function renderDurations(){
     d.innerHTML = t.label + "<small>" + (t.locked ? "<span class='price'>" + t.note + "</span>" : t.note) + "</small>";
     d.addEventListener("click", function(){
       if(t.locked){
-        $("#stage-hint").textContent = "该模式暂未开放，敬请期待";
+        var done = 0;
+        try{ done = parseInt(localStorage.getItem("bv_ref_count"), 10) || 0; }catch(e){}
+        var left = Math.max(0, 5 - done);
+        $("#stage-hint").textContent = left > 0
+          ? "把游戏分享给好友，凑满 5 位好友进入即可解锁 60 秒 · 还差 " + left + " 位"
+          : "好友人数已凑满，即将解锁";
         return;
       }
       $all("#duration-pick .t-chip").forEach(function(c){ c.classList.remove("on"); });
