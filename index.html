@@ -371,18 +371,13 @@ p{margin-bottom:8px}
       <p class="small dim">广告内容仅限常规消费品与服务类目，拒绝封建迷信类广告主。</p>
     </div>
     <div class="card" style="margin-bottom:14px">
-      <h3>文创周边 · 即将上线</h3>
+      <h3>文创周边 · 筹备中</h3>
       <div class="shop-grid" style="margin-top:10px">
-        <div class="shop-card"><div class="ico">🩴</div><b>拖鞋钥匙扣</b><span>即将上线</span></div>
-        <div class="shop-card"><div class="ico">🐯</div><b>白虎捏捏乐</b><span>口涂猪油 · 可爱版 · 即将上线</span></div>
-        <div class="shop-card"><div class="ico">👜</div><b>「压力清空」帆布袋</b><span>即将上线</span></div>
+        <div class="shop-card"><div class="ico">🩴</div><b>拖鞋钥匙扣</b><span>筹备中</span></div>
+        <div class="shop-card"><div class="ico">🐯</div><b>白虎捏捏乐</b><span>筹备中</span></div>
+        <div class="shop-card"><div class="ico">👜</div><b>「压力清空」帆布袋</b><span>筹备中</span></div>
         <div class="shop-card"><div class="ico">🎲</div><b>讨厌精盲盒</b><span>筹备中</span></div>
       </div>
-      <p class="small dim" style="margin-top:10px">白虎捏捏乐取材自「惊蛰祭白虎」中"口涂猪油"的意象，做成软萌捏捏乐——捏的是它，松开的是你。实物商品交易完全合法，是本 IP 最稳妥的现金流来源。</p>
-    </div>
-    <div class="card" style="margin-bottom:14px">
-      <h3>游戏内加时包 · 规划中</h3>
-      <p class="small">基础 20 秒永久免费；「60 秒加时包」约 ¥1，过渡期先以"看一段激励广告免费解锁"过渡——零支付门槛即可跑通。它卖的是"玩得更久"，不是"打得更灵"——不涉及任何仪式或功效服务。正式收费需企业主体 + 正规支付接口（微信支付 / 支付宝）。</p>
     </div>
     <div class="card">
       <h3>品牌商务合作</h3>
@@ -576,10 +571,44 @@ var TAUNTS = [
 ];
 var DURATIONS = [
   { sec:20, label:"20 秒", note:"免费 · 默认" },
-  { sec:60, label:"60 秒", note:"加时包 ¥1 / 看广告", locked:true }
+  { sec:60, label:"60 秒", note:"敬请期待", locked:true }
 ];
 var game = { target:null, duration:20, playing:false, hits:0, combo:0, maxCombo:0, lastHit:0, endAt:0 };
 var stage = $("#stage"), effigyWrap = $("#effigy-wrap"), slipper = $("#slipper"), comboEl = $("#combo");
+
+/* —— 60 秒加时包 · 隐藏解锁逻辑（页面上不展示任何价格/广告/转发信息）——
+   解锁条件按阶段演进，代码里只换 unlock 触发点，UI 永远只显示"敬请期待/已解锁"：
+   阶段 0（当前）：邀请制——你的分享链接带 ?ref=1 这类参数，每有一个新设备通过该链接进入
+                   且链接参数带 ?invite=你的口令 即累计 1 人，满 5 人本机自动解锁 60 秒；
+                   手动测试可访问 ?unlock=60 直接解锁。
+   阶段 1（接广告）：激励广告播放完成回调里调用 BV.unlock('ad')。
+   阶段 2（接支付）：支付成功回调里调用 BV.unlock('pay')。 */
+var BV = (function(){
+  var KEY_UNLOCK = "bv_ext60_unlocked", KEY_REF = "bv_ref_count", NEED = 5;
+  function readLS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function writeLS(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function unlocked(){ return readLS(KEY_UNLOCK) === "1"; }
+  function markUnlock(){
+    writeLS(KEY_UNLOCK, "1");
+    DURATIONS.forEach(function(t){ if(t.sec === 60){ t.locked = false; t.note = "已解锁"; } });
+    renderDurations();
+  }
+  function addRef(){
+    var n = (parseInt(readLS(KEY_REF), 10) || 0) + 1;
+    writeLS(KEY_REF, String(n));
+    if(n >= NEED) markUnlock();
+  }
+  try{
+    var q = new URLSearchParams(location.search);
+    if(q.get("unlock") === "60"){ markUnlock(); }
+    if(q.get("invite")){ addRef(); }
+  }catch(e){}
+  return {
+    unlock: function(source){ markUnlock(); },
+    referral: addRef,
+    unlocked: unlocked
+  };
+})();
 
 (function initTargets(){
   var box = $("#target-pick");
@@ -597,15 +626,16 @@ var stage = $("#stage"), effigyWrap = $("#effigy-wrap"), slipper = $("#slipper")
   });
 })();
 
-(function initDurations(){
+function renderDurations(){
   var box = $("#duration-pick");
+  box.innerHTML = "";
   DURATIONS.forEach(function(t){
     var d = document.createElement("div");
     d.className = "t-chip" + (t.locked ? " locked" : (t.sec === game.duration ? " on" : ""));
     d.innerHTML = t.label + "<small>" + (t.locked ? "<span class='price'>" + t.note + "</span>" : t.note) + "</small>";
     d.addEventListener("click", function(){
       if(t.locked){
-        $("#stage-hint").textContent = "「60 秒加时包」约 ¥1，过渡期看一段广告免费解锁——详见「周边 & 商务合作」页";
+        $("#stage-hint").textContent = "该模式暂未开放，敬请期待";
         return;
       }
       $all("#duration-pick .t-chip").forEach(function(c){ c.classList.remove("on"); });
@@ -616,7 +646,8 @@ var stage = $("#stage"), effigyWrap = $("#effigy-wrap"), slipper = $("#slipper")
     });
     box.appendChild(d);
   });
-})();
+}
+renderDurations();
 
 $("#start-btn").addEventListener("click", startGame);
 $("#again-btn").addEventListener("click", guarded(function(){
