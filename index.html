@@ -717,9 +717,9 @@ function timeUp(){
 }
 
 function ratingOf(h){
-  // 按 20 秒基线归一化，长局不吃亏
+  // 按 20 秒基线归一化，长局不吃亏（2026-11-28 按实测手速重新校准数量级）
   var norm = Math.round(h * 20 / game.duration);
-  return norm >= 45 ? "无影手" : (norm >= 25 ? "快手侠" : (norm >= 10 ? "小试牛刀" : "热身中"));
+  return norm >= 120 ? "无影手" : (norm >= 80 ? "快手侠" : (norm >= 50 ? "小试牛刀" : "热身中"));
 }
 
 stage.addEventListener("pointerdown", function(e){
