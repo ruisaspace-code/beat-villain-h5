@@ -156,6 +156,7 @@ p{margin-bottom:8px}
 }
 #combo{position:absolute;top:12px;right:14px;font-size:15px;font-weight:800;color:var(--neon-cyan);text-shadow:0 0 8px rgba(34,224,255,.7);opacity:0;transition:opacity .2s;z-index:7}
 #stage-hint{position:absolute;bottom:12px;width:100%;text-align:center;font-size:12px;color:var(--ink-dim);z-index:3;pointer-events:none}
+#copy-invite{pointer-events:auto;cursor:pointer;color:var(--neon-gold);text-decoration:underline;margin-left:4px}
 /* 时间到图章：盖住场地，强制停手 */
 #timeup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:8;background:rgba(5,5,12,.55)}
 #timeup.on{display:flex}
@@ -584,12 +585,15 @@ var stage = $("#stage"), effigyWrap = $("#effigy-wrap"), slipper = $("#slipper")
 
 /* —— 60 秒加时 · 解锁逻辑（按阶段演进）——
    阶段 0（当前）：转发解锁——芯片显示「分享给5位好友，解锁」；
-                   邀请链接带 ?invite=口令 进入即累计 1 人，满 5 人本机自动解锁；
+                   本机生成邀请码，好友带 ?invite=码 进入即云端 +1（KV 按设备去重），
+                   点击 60 秒芯片读云端进度，满 5 本机自动解锁；接口不可用时降级本地计数；
                    手动测试可访问 ?unlock=60 直接解锁。
    阶段 1（下阶段）：看广告解锁——激励广告播放完成回调里调用 BV.unlock('ad')，届时芯片文案改「看一段广告，解锁」。
    阶段 2（再下阶段）：付款解锁——支付成功回调里调用 BV.unlock('pay')，届时芯片文案改「¥1，解锁」。 */
 var BV = (function(){
   var KEY_UNLOCK = "bv_ext60_unlocked", KEY_REF = "bv_ref_count", NEED = 5;
+  var KEY_CODE = "bv_invite_code", KEY_VID = "bv_vid", KEY_REPORTED = "bv_reported";
+  var CODE_RE = /^[A-Z0-9]{4,16}$/;
   function readLS(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function writeLS(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   function unlocked(){ return readLS(KEY_UNLOCK) === "1"; }
@@ -598,20 +602,100 @@ var BV = (function(){
     DURATIONS.forEach(function(t){ if(t.sec === 60){ t.locked = false; t.note = "已解锁"; } });
     renderDurations();
   }
-  function addRef(){
-    var n = (parseInt(readLS(KEY_REF), 10) || 0) + 1;
+  function syncRef(n){
     writeLS(KEY_REF, String(n));
     if(n >= NEED) markUnlock();
+  }
+  function getCode(){
+    var c = readLS(KEY_CODE);
+    if(!c || !CODE_RE.test(c)){
+      c = "";
+      var alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      for(var i = 0; i < 8; i++){ c += alphabet.charAt(Math.floor(Math.random() * alphabet.length)); }
+      writeLS(KEY_CODE, c);
+    }
+    return c;
+  }
+  function getVid(){
+    var v = readLS(KEY_VID);
+    if(!v || !/^[A-Za-z0-9_-]{4,40}$/.test(v)){
+      v = "v-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+      writeLS(KEY_VID, v);
+    }
+    return v;
+  }
+  function shareLink(){
+    return location.origin + location.pathname + "?invite=" + getCode();
+  }
+  function reportedList(){ try{ return JSON.parse(readLS(KEY_REPORTED) || "[]"); }catch(e){ return []; } }
+  function markReported(code){
+    var l = reportedList();
+    if(l.indexOf(code) < 0){ l.push(code); writeLS(KEY_REPORTED, JSON.stringify(l.slice(-20))); }
+  }
+  function fetchCount(cb){
+    fetch("/api/counter?code=" + getCode()).then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if(d && d.ok && cb) cb(d.count | 0); })
+      .catch(function(){});
+  }
+  function reportVisit(code){
+    fetch("/api/counter", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code, vid: getVid() })
+    }).catch(function(){});
+  }
+  /* 点 60 秒锁定芯片：先显示本地快照，再拉云端进度刷新；满 5 自动解锁 */
+  function showRefStatus(){
+    var hint = $("#stage-hint");
+    function render(left){
+      if(left > 0){
+        hint.innerHTML = "把邀请链接发给好友，凑满 " + NEED + " 位好友进入即可解锁 60 秒 · 还差 " + left + " 位" +
+          " <span id='copy-invite'>复制我的邀请链接</span>";
+        var cp = $("#copy-invite");
+        if(cp) cp.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          var link = shareLink();
+          function ok(){ hint.textContent = "已复制，去微信粘贴给好友吧 · 还差 " + left + " 位"; }
+          function fallback(){
+            var ta = document.createElement("textarea");
+            ta.value = link;
+            document.body.appendChild(ta);
+            ta.select();
+            try{ document.execCommand("copy"); ok(); }
+            catch(e){ hint.textContent = "复制失败，请直接转发本页链接 · 还差 " + left + " 位"; }
+            document.body.removeChild(ta);
+          }
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(link).then(ok, fallback);
+          }else{ fallback(); }
+        });
+      }else{
+        hint.textContent = "好友人数已凑满，即将解锁";
+      }
+    }
+    var done = parseInt(readLS(KEY_REF), 10) || 0;
+    render(Math.max(0, NEED - done));
+    fetchCount(function(n){
+      syncRef(n);
+      render(Math.max(0, NEED - n));
+    });
   }
   try{
     var q = new URLSearchParams(location.search);
     if(q.get("unlock") === "60"){ markUnlock(); }
-    if(q.get("invite")){ addRef(); }
+    var ic = q.get("invite");
+    if(ic){
+      ic = ic.toUpperCase();
+      if(ic !== getCode() && reportedList().indexOf(ic) < 0){
+        markReported(ic);
+        reportVisit(ic);
+      }
+    }
   }catch(e){}
   return {
     unlock: function(source){ markUnlock(); },
-    referral: addRef,
-    unlocked: unlocked
+    unlocked: unlocked,
+    showRefStatus: showRefStatus
   };
 })();
 
@@ -639,15 +723,7 @@ function renderDurations(){
     d.className = "t-chip" + (t.locked ? " locked" : (t.sec === game.duration ? " on" : ""));
     d.innerHTML = t.label + "<small>" + (t.locked ? "<span class='price'>" + t.note + "</span>" : t.note) + "</small>";
     d.addEventListener("click", function(){
-      if(t.locked){
-        var done = 0;
-        try{ done = parseInt(localStorage.getItem("bv_ref_count"), 10) || 0; }catch(e){}
-        var left = Math.max(0, 5 - done);
-        $("#stage-hint").textContent = left > 0
-          ? "把游戏分享给好友，凑满 5 位好友进入即可解锁 60 秒 · 还差 " + left + " 位"
-          : "好友人数已凑满，即将解锁";
-        return;
-      }
+      if(t.locked){ BV.showRefStatus(); return; }
       $all("#duration-pick .t-chip").forEach(function(c){ c.classList.remove("on"); });
       d.classList.add("on");
       game.duration = t.sec;
