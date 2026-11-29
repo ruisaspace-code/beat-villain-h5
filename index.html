@@ -156,7 +156,7 @@ p{margin-bottom:8px}
 }
 #combo{position:absolute;top:12px;right:14px;font-size:15px;font-weight:800;color:var(--neon-cyan);text-shadow:0 0 8px rgba(34,224,255,.7);opacity:0;transition:opacity .2s;z-index:7}
 #stage-hint{position:absolute;bottom:12px;width:100%;text-align:center;font-size:12px;color:var(--ink-dim);z-index:3;pointer-events:none}
-#copy-invite{pointer-events:auto;cursor:pointer;color:var(--neon-gold);text-decoration:underline;margin-left:4px}
+#invite-close{margin-top:2px}
 /* 时间到图章：盖住场地，强制停手 */
 #timeup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:8;background:rgba(5,5,12,.55)}
 #timeup.on{display:flex}
@@ -326,6 +326,16 @@ p{margin-bottom:8px}
       <div class="poster-tip" id="poster-tip">手机可长按海报图片保存分享</div>
       <button class="btn" id="again-btn">换个目标，再来一次</button>
       <button class="btn btn-ghost" data-go="home">回首页</button>
+    </div>
+  </div>
+
+  <!-- ================= 邀请解锁弹层 ================= -->
+  <div class="modal-mask" id="invite-mask">
+    <div class="modal">
+      <h3 class="neon-gold">解锁 60 秒</h3>
+      <p class="small dim" id="invite-progress">—</p>
+      <button class="btn btn-primary" id="invite-copy">复制邀请链接</button>
+      <button class="btn btn-ghost" id="invite-close">先不打，继续</button>
     </div>
   </div>
 
@@ -644,41 +654,41 @@ var BV = (function(){
       body: JSON.stringify({ code: code, vid: getVid() })
     }).catch(function(){});
   }
-  /* 点 60 秒锁定芯片：先显示本地快照，再拉云端进度刷新；满 5 自动解锁 */
+  /* 点 60 秒锁定芯片：弹窗展示云端进度 + 复制邀请链接；满 5 自动解锁 */
   function showRefStatus(){
-    var hint = $("#stage-hint");
+    var mask = $("#invite-mask");
+    var prog = $("#invite-progress");
+    var copyBtn = $("#invite-copy");
     function render(left){
-      if(left > 0){
-        hint.innerHTML = "把邀请链接发给好友，凑满 " + NEED + " 位好友进入即可解锁 60 秒 · 还差 " + left + " 位" +
-          " <span id='copy-invite'>复制我的邀请链接</span>";
-        var cp = $("#copy-invite");
-        if(cp) cp.addEventListener("click", function(ev){
-          ev.stopPropagation();
-          var link = shareLink();
-          function ok(){ hint.textContent = "已复制，去微信粘贴给好友吧 · 还差 " + left + " 位"; }
-          function fallback(){
-            var ta = document.createElement("textarea");
-            ta.value = link;
-            document.body.appendChild(ta);
-            ta.select();
-            try{ document.execCommand("copy"); ok(); }
-            catch(e){ hint.textContent = "复制失败，请直接转发本页链接 · 还差 " + left + " 位"; }
-            document.body.removeChild(ta);
-          }
-          if(navigator.clipboard && navigator.clipboard.writeText){
-            navigator.clipboard.writeText(link).then(ok, fallback);
-          }else{ fallback(); }
-        });
-      }else{
-        hint.textContent = "好友人数已凑满，即将解锁";
-      }
+      prog.textContent = left > 0
+        ? "把邀请链接发给好友，凑满 " + NEED + " 位好友进入即可解锁 · 还差 " + left + " 位"
+        : "好友人数已凑满，60 秒已解锁";
+      copyBtn.style.display = left > 0 ? "" : "none";
     }
     var done = parseInt(readLS(KEY_REF), 10) || 0;
     render(Math.max(0, NEED - done));
+    copyBtn.textContent = "复制邀请链接";
+    mask.classList.add("on");
     fetchCount(function(n){
       syncRef(n);
       render(Math.max(0, NEED - n));
     });
+    copyBtn.onclick = function(){
+      var link = shareLink();
+      function ok(){ copyBtn.textContent = "已复制，去微信粘贴给好友吧"; }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = link;
+        document.body.appendChild(ta);
+        ta.select();
+        try{ document.execCommand("copy"); ok(); }
+        catch(e){ copyBtn.textContent = "复制失败，请手动转发本页链接"; }
+        document.body.removeChild(ta);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(link).then(ok, fallback);
+      }else{ fallback(); }
+    };
   }
   try{
     var q = new URLSearchParams(location.search);
@@ -734,6 +744,10 @@ function renderDurations(){
   });
 }
 renderDurations();
+
+/* 邀请弹窗：点「先不打」或遮罩空白处关闭 */
+$("#invite-close").addEventListener("click", function(){ $("#invite-mask").classList.remove("on"); });
+$("#invite-mask").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("on"); });
 
 $("#start-btn").addEventListener("click", startGame);
 $("#again-btn").addEventListener("click", guarded(function(){
